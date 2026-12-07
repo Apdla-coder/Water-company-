@@ -17,6 +17,11 @@
     delivered: { label: 'متسلّم', cls: 'st-done' }
   };
 
+  /* نوع العداد = ماركة + مقاس، بيتخزنوا في خانة واحدة زي «إسكرا ٣/٤».
+     ماركة جديدة أو مقاس جديد بيتزاد هنا وبس. */
+  var METER_BRANDS = ['إسكرا', 'السويدي', 'تي إم جي'];
+  var METER_SIZES = ['٣/٤', '١', '١.٥'];
+
   var state = {
     rows: [],
     filter: 'open',
@@ -35,6 +40,76 @@
     return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+
+  /* قايمة نوع العداد: الاختيارين بيتجمعوا في قيمة واحدة، وأي قيمة قديمة
+     مش على شكل ماركة + مقاس بتتحول لكتابة يدوية زي ما هي. */
+  function buildOptions(sel, list, keep) {
+    if (!sel) return;
+    var html = '<option value="">—</option>';
+    for (var i = 0; i < list.length; i++) {
+      html += '<option value="' + esc(list[i]) + '">' + esc(list[i]) + '</option>';
+    }
+    sel.innerHTML = html;
+    if (keep && list.indexOf(keep) === -1) {
+      var extra = document.createElement('option');
+      extra.value = keep;
+      extra.textContent = keep;
+      sel.appendChild(extra);
+    }
+    sel.value = keep || '';
+  }
+
+  function splitMeterType(v) {
+    var str = String(v === null || v === undefined ? '' : v).trim().replace(/\s+/g, ' ');
+    if (!str) return { brand: '', size: '', free: '' };
+    for (var i = 0; i < METER_BRANDS.length; i++) {
+      for (var j = 0; j < METER_SIZES.length; j++) {
+        if (str === METER_BRANDS[i] + ' ' + METER_SIZES[j]) {
+          return { brand: METER_BRANDS[i], size: METER_SIZES[j], free: '' };
+        }
+      }
+      if (str === METER_BRANDS[i]) return { brand: METER_BRANDS[i], size: '', free: '' };
+    }
+    return { brand: '', size: '', free: str };
+  }
+
+  function meterTypeIsFree() {
+    var box = $('#f-mtype-free');
+    return !!box && box.hidden === false;
+  }
+
+  function paintMeterTypeMode(useFree) {
+    $('#f-mtype-free').hidden = !useFree;
+    $('#f-mbrand').hidden = useFree;
+    $('#f-msize').hidden = useFree;
+    var link = $('#f-mtype-toggle');
+    if (link) link.textContent = useFree ? 'رجوع للقايمة' : 'مش في القايمة؟ اكتبه بنفسك';
+  }
+
+  function setMeterType(v) {
+    var parts = splitMeterType(v);
+    buildOptions($('#f-mbrand'), METER_BRANDS, parts.brand);
+    buildOptions($('#f-msize'), METER_SIZES, parts.size);
+    $('#f-mtype-free').value = parts.free;
+    paintMeterTypeMode(!!parts.free);
+  }
+
+  function meterTypeValue() {
+    if (meterTypeIsFree()) return txt($('#f-mtype-free').value);
+    var brand = $('#f-mbrand').value;
+    var size = $('#f-msize').value;
+    return [brand, size].filter(function (x) { return !!x; }).join(' ');
+  }
+
+  function toggleMeterTypeFree() {
+    if (meterTypeIsFree()) {
+      setMeterType($('#f-mtype-free').value);
+      return;
+    }
+    $('#f-mtype-free').value = meterTypeValue();
+    paintMeterTypeMode(true);
+    $('#f-mtype-free').focus();
   }
 
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -624,7 +699,7 @@
     $('#f-national').value = c.national_id || '';
     $('#f-phone').value = c.phone || '';
     $('#f-meter').value = row ? (row.meter_no || '') : '';
-    $('#f-mtype').value = row ? (row.meter_type || '') : '';
+    setMeterType(row ? row.meter_type : '');
     $('#f-entry').value = row ? (row.entry_date || '') : today();
     $('#f-install').value = row ? (row.install_date || '') : '';
     $('#f-fault').value = row ? (row.fault || '') : '';
@@ -653,7 +728,7 @@
       var last = sortedRows(state.rows.filter(function (r) { return r.customer_id === c.id; }))[0];
       if (last) {
         if (!$('#f-meter').value) $('#f-meter').value = last.meter_no || '';
-        if (!$('#f-mtype').value) $('#f-mtype').value = last.meter_type || '';
+        if (!meterTypeValue()) setMeterType(last.meter_type || '');
       }
       var hint = $('#cust-hint');
       hint.hidden = false;
@@ -688,7 +763,7 @@
         id: procId || undefined,
         customer_id: cust.id,
         meter_no: txt($('#f-meter').value),
-        meter_type: txt($('#f-mtype').value),
+        meter_type: txt(meterTypeValue()),
         fault: txt($('#f-fault').value),
         entry_date: $('#f-entry').value || '',
         install_date: $('#f-install').value || '',
@@ -861,6 +936,7 @@
 
     $('#modal-x').addEventListener('click', closeModal);
     $('#modal-cancel').addEventListener('click', closeModal);
+    $('#f-mtype-toggle').addEventListener('click', toggleMeterTypeFree);
     $('#proc-form').addEventListener('submit', submitForm);
     $('#f-account').addEventListener('blur', lookupAccount);
 
