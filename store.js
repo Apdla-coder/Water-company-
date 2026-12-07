@@ -3,45 +3,20 @@
 (function (global) {
   'use strict';
 
-  var URL_KEY = 'wm_supabase_url';
-  var KEY_KEY = 'wm_supabase_key';
   var client = null;
 
   function readConfig() {
     var cfg = global.WM_CONFIG || {};
-    var url = String(cfg.SUPABASE_URL || '').trim();
+    var url = String(cfg.SUPABASE_URL || '').trim().replace(/\/+$/, '');
     var key = String(cfg.SUPABASE_ANON_KEY || '').trim();
-    try {
-      if (!url) url = global.localStorage.getItem(URL_KEY) || '';
-      if (!key) key = global.localStorage.getItem(KEY_KEY) || '';
-    } catch (e) {}
     if (url.indexOf('PUT_') === 0) url = '';
     if (key.indexOf('PUT_') === 0) key = '';
-    return { url: url.replace(/\/+$/, ''), key: key };
+    return { url: url, key: key };
   }
 
   function configured() {
     var c = readConfig();
     return !!(c.url && c.key);
-  }
-
-  function saveConfig(url, key) {
-    url = String(url || '').trim().replace(/\/+$/, '');
-    key = String(key || '').trim();
-    if (!/^https:\/\/[^\s]+$/i.test(url)) throw new Error('لينك المشروع لازم يبدأ بـ https://');
-    if (key.length < 40) throw new Error('المفتاح شكله ناقص، انسخه كامل');
-    global.localStorage.setItem(URL_KEY, url);
-    global.localStorage.setItem(KEY_KEY, key);
-    client = null;
-    return true;
-  }
-
-  function clearConfig() {
-    try {
-      global.localStorage.removeItem(URL_KEY);
-      global.localStorage.removeItem(KEY_KEY);
-    } catch (e) {}
-    client = null;
   }
 
   function mkErr(message, code) {
@@ -300,8 +275,6 @@
   global.WMStore = {
     configured: configured,
     config: readConfig,
-    saveConfig: saveConfig,
-    clearConfig: clearConfig,
     init: init,
     session: session,
     signIn: signIn,
