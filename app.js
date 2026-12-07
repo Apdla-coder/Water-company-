@@ -140,7 +140,7 @@
       render();
       return true;
     }).catch(function (err) {
-      if (err && (err.code === '42501' || err.code === 'PGRST301' || err.code === '401')) showGate('auth');
+      if (err && (err.code === '42501' || err.code === 'PGRST301' || err.code === '401')) showLogin();
       toast((err && err.message) || 'مش قادر أجيب البيانات', 'err');
       return false;
     });
@@ -946,42 +946,6 @@
       if (f) doImport(f, mode);
     });
 
-    if ($('#setup-save')) {
-      $('#setup-save').addEventListener('click', function () {
-        var err = $('#setup-err');
-        err.hidden = true;
-        try {
-          Store.saveConfig($('#setup-url').value, $('#setup-key').value);
-        } catch (e) {
-          err.textContent = (e && e.message) || 'القيم مش مظبوطة';
-          err.hidden = false;
-          return;
-        }
-        $('#setup-save').disabled = true;
-        Store.init()
-          .then(function () { return Store.session(); })
-          .then(function (s) {
-            if (s) { hideGates(); return startData(); }
-            showGate('auth');
-            return null;
-          })
-          .catch(function (e) {
-            err.textContent = (e && e.message) || 'مش قادر أتصل بالسيرفر، اتأكد من اللينك والمفتاح';
-            err.hidden = false;
-          })
-          .then(function () { $('#setup-save').disabled = false; });
-      });
-    }
-
-    if ($('#login-reset')) {
-      $('#login-reset').addEventListener('click', function () {
-        Store.clearConfig();
-        $('#setup-url').value = '';
-        $('#setup-key').value = '';
-        showGate('setup');
-      });
-    }
-
     if ($('#login-form')) {
       $('#login-form').addEventListener('submit', function (e) {
         e.preventDefault();
@@ -990,7 +954,7 @@
         $('#login-btn').disabled = true;
         Store.signIn($('#login-email').value, $('#login-pass').value).then(function () {
           $('#login-pass').value = '';
-          hideGates();
+          hideLogin();
           return startData();
         }).catch(function (e2) {
           err.textContent = (e2 && e2.message) || 'مش قادر أدخل';
@@ -1030,17 +994,13 @@
 
   /* ---------------- boot ---------------- */
 
-  function showGate(which) {
-    var setup = $('#setup');
-    var auth = $('#auth');
-    if (setup) setup.hidden = which !== 'setup';
-    if (auth) auth.hidden = which !== 'auth';
-    if (which === 'auth') setTimeout(function () { $('#login-email').focus(); }, 80);
-    if (which === 'setup') setTimeout(function () { $('#setup-url').focus(); }, 80);
+  function showLogin() {
+    if (!$('#auth')) return;
+    $('#auth').hidden = false;
+    setTimeout(function () { $('#login-email').focus(); }, 80);
   }
 
-  function hideGates() {
-    if ($('#setup')) $('#setup').hidden = true;
+  function hideLogin() {
     if ($('#auth')) $('#auth').hidden = true;
   }
 
@@ -1059,17 +1019,20 @@
       if (localStorage.getItem('wm_density') === 'comfort') $('.tablewrap').classList.add('comfort');
     } catch (err) {}
 
-    if (!Store.configured()) { showGate('setup'); return; }
+    if (!Store.configured()) {
+      document.body.insertAdjacentHTML('afterbegin',
+        '<div class="banner warn" style="display:flex">ملف config.js مش موجود أو القيم جواه ناقصة. ارفعه مع باقي الملفات.</div>');
+      return;
+    }
 
     Store.init()
       .then(function () { return Store.session(); })
       .then(function (s) {
-        if (!s) { showGate('auth'); return null; }
-        hideGates();
+        if (!s) { showLogin(); return null; }
+        hideLogin();
         return startData();
       })
       .catch(function (err) {
-        if (err && err.code === 'CONFIG') { showGate('setup'); return; }
         toast((err && err.message) || 'مش قادر أفتح قاعدة البيانات', 'err');
       });
   }
