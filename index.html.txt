@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b6ea8">
+<title>سجل عدادات المياه — الصيانة والتسليم</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6ea8'/%3E%3Cpath d='M16 6c4 5.5 7 9 7 12.2A7 7 0 0 1 9 18.2C9 15 12 11.5 16 6z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f7;
+  --panel:#ffffff;
+  --ink:#0f2430;
+  --muted:#5d7a89;
+  --line:#dbe6ee;
+  --line-soft:#eaf1f5;
+  --brand:#0b6ea8;
+  --brand-2:#0e93ad;
+  --brand-soft:#e5f2f9;
+  --maint:#1f6fb2;
+  --maint-bg:#e8f1fb;
+  --ready:#a86a00;
+  --ready-bg:#fdf2e0;
+  --done:#1b7a58;
+  --done-bg:#e6f4ee;
+  --danger:#b03434;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,42,58,.06), 0 10px 28px rgba(16,42,58,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;
+  background:linear-gradient(180deg,#e9f1f7 0%,#eef3f7 240px,#f3f7fa 100%);
+  color:var(--ink);
+  font-size:14px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+h1,h2,h3{margin:0}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:14px;
+  padding:10px 18px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand .logo{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(145deg,var(--brand),var(--brand-2));
+  display:grid;place-items:center;color:#fff;font-size:20px;
+  box-shadow:0 6px 14px rgba(11,110,168,.28);
+}
+.brand h1{font-size:16px;font-weight:800;letter-spacing:.2px}
+.brand p{margin:1px 0 0;font-size:11px;color:var(--muted)}
+
+.searchbox{position:relative;flex:1 1 auto;max-width:560px}
+.searchbox input{
+  width:100%;height:42px;border-radius:12px;border:1px solid var(--line);
+  background:#f7fbfd;padding:0 40px 0 14px;outline:none;
+  transition:border-color .15s, box-shadow .15s, background .15s;
+}
+.searchbox input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(11,110,168,.12)}
+.searchbox .sicon{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.searchbox kbd{
+  position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);
+  font-family:inherit;font-size:11px;color:var(--muted);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px;background:#fff;
+}
+.top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.btn{
+  height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  transition:transform .06s, box-shadow .15s, background .15s, border-color .15s;
+}
+.btn:hover{border-color:#c6d9e4;box-shadow:0 2px 8px rgba(16,42,58,.06)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{
+  background:linear-gradient(145deg,var(--brand),var(--brand-2));
+  border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(11,110,168,.28);
+}
+.btn.primary:hover{box-shadow:0 8px 20px rgba(11,110,168,.34)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:#efd6d6}
+.btn.sm{height:32px;padding:0 10px;font-size:12px;border-radius:9px}
+
+.menu{position:relative}
+.menu-pop{
+  position:absolute;inset-inline-start:0;top:46px;min-width:250px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+  padding:6px;z-index:60;
+}
+.menu-pop button{
+  display:flex;width:100%;align-items:center;gap:9px;text-align:start;
+  background:transparent;border:0;border-radius:9px;padding:9px 10px;font-size:13px;color:var(--ink);
+}
+.menu-pop button:hover{background:var(--brand-soft)}
+.menu-note{padding:8px 10px 4px;font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line-soft);margin-top:4px}
+
+/* ---------- banners ---------- */
+.banner{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin:12px 18px 0;padding:11px 14px;border-radius:12px;
+  font-size:13px;border:1px solid #f0dcb6;background:#fffaf0;color:#6b4a00;
+}
+.banner.warn{border-color:#f2c9c9;background:#fff5f5;color:#8a2b2b}
+.banner .spacer{flex:1}
+.banner button{height:32px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 18px 0}
+.stat{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);
+}
+.stat .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.stat .lbl{font-size:12px;color:var(--muted);margin-bottom:2px}
+.stat .val{font-size:22px;font-weight:800;line-height:1}
+.stat.a .ico{background:var(--maint-bg);color:var(--maint)}
+.stat.b .ico{background:var(--ready-bg);color:var(--ready)}
+.stat.c .ico{background:var(--done-bg);color:var(--done)}
+.stat.d .ico{background:var(--brand-soft);color:var(--brand)}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;padding:14px 18px 10px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;font-size:12.5px;font-weight:600;color:#37586a;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.chip b{font-weight:800;color:var(--ink)}
+.chip.on{background:linear-gradient(145deg,var(--brand),var(--brand-2));border-color:transparent;color:#fff}
+.chip.on b{color:#fff}
+.toolbar-right{margin-inline-start:auto;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+
+/* ---------- table ---------- */
+.tablewrap{
+  margin:0 18px 18px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto;
+  max-height:calc(100vh - 262px);
+}
+table.grid{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:11.5px}
+table.grid col.c-name{width:118px}
+table.grid col.c-acc{width:78px}
+table.grid col.c-meter{width:70px}
+table.grid col.c-read{width:56px}
+table.grid col.c-date{width:76px}
+table.grid col.c-phone{width:84px}
+table.grid col.c-fault{width:80px}
+table.grid col.c-receipt{width:66px}
+table.grid col.c-money{width:56px}
+table.grid col.c-type{width:66px}
+table.grid col.c-sig{width:54px}
+table.grid col.c-nat{width:100px}
+thead th{
+  position:sticky;top:0;z-index:3;
+  background:#f4f9fc;color:#3d6072;font-weight:700;font-size:11.5px;
+  padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+thead tr:first-child th{top:0}
+thead tr:nth-child(2) th{top:33px;font-weight:600;font-size:11px;color:#5d7a89}
+thead th.grp{background:#e9f2f8;color:var(--brand);font-size:11.5px;letter-spacing:.2px}
+thead th:first-child{
+  z-index:6;inset-inline-start:0;text-align:start;padding-inline-start:12px;
+}
+thead th.rowspan{border-inline-end:1px solid var(--line-soft)}
+tbody td{
+  padding:6px 5px;border-bottom:1px solid var(--line-soft);
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:#24404f;
+}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#f6fbfd}
+tbody tr:focus{outline:none}
+tbody tr:focus-visible td{background:var(--brand-soft)}
+tbody td.cell-name{
+  position:sticky;inset-inline-start:0;background:#fff;z-index:2;
+  text-align:start;padding-inline-start:12px;border-inline-end:1px solid var(--line-soft);
+}
+tbody tr:hover td.cell-name{background:#f6fbfd}
+.cell-name .nm{font-weight:700;font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis}
+.cell-name .meta{font-size:10.5px;color:var(--muted);display:flex;gap:5px;align-items:center;margin-top:2px}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+  padding:1px 7px;border-radius:999px;white-space:nowrap;
+}
+.pill.st-maint{background:var(--maint-bg);color:var(--maint)}
+.pill.st-ready{background:var(--ready-bg);color:var(--ready)}
+.pill.st-done{background:var(--done-bg);color:var(--done)}
+td.num{font-variant-numeric:tabular-nums}
+td.dim{color:#9db4c0}
+.sig-thumb{height:22px;max-width:60px;object-fit:contain;vertical-align:middle;background:#fff}
+
+.empty{padding:44px 20px;text-align:center;color:var(--muted)}
+.empty h3{font-size:15px;color:var(--ink);margin-bottom:6px}
+.empty p{margin:0 0 14px;font-size:13px}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(12,32,44,.34);opacity:0;pointer-events:none;transition:opacity .2s;z-index:38}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;width:480px;max-width:94vw;background:#fff;
+  box-shadow:18px 0 40px rgba(12,32,44,.18);z-index:40;
+  transform:translateX(-104%);transition:transform .24s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:none}
+.drawer-head{
+  padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px;
+  background:linear-gradient(180deg,#f7fbfd,#fff);
+}
+.drawer-head h2{font-size:16px;font-weight:800}
+.drawer-head .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.drawer-body{overflow:auto;padding:14px 16px 24px;flex:1}
+.icon-btn{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  color:var(--muted);font-size:15px;display:grid;place-items:center;margin-inline-start:auto;
+}
+.icon-btn:hover{background:#f4f9fc}
+
+.dgroup{margin-bottom:16px}
+.dgroup h3{
+  font-size:11.5px;font-weight:800;color:var(--brand);letter-spacing:.4px;
+  margin:0 0 8px;display:flex;align-items:center;gap:6px;
+}
+.dgroup h3::after{content:"";height:1px;background:var(--line);flex:1}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.dfield{background:#f8fbfd;border:1px solid var(--line-soft);border-radius:10px;padding:7px 10px;min-width:0}
+.dfield .k{font-size:10.5px;color:var(--muted);display:block;margin-bottom:2px}
+.dfield .v{font-size:13px;font-weight:600;word-break:break-word}
+.dfield.wide{grid-column:1/-1}
+.dfield .v.mono{font-variant-numeric:tabular-nums}
+.sig-box{border:1px dashed #c9dbe6;border-radius:10px;background:#fff;padding:6px;text-align:center}
+.sig-box img{max-width:100%;max-height:120px}
+
+.drawer-actions{padding:12px 16px;border-top:1px solid var(--line);background:#fafdff}
+.act-row{display:flex;flex-wrap:wrap;gap:8px}
+.act-row.sub{margin-top:8px}
+.before-strip{background:#f4f9fc;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;font-size:12px;color:#3d6072;margin-bottom:10px;line-height:1.7}
+.before-strip b{color:var(--ink)}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:11.5px;color:#43606f;font-weight:600}
+.field input,.field select{
+  height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;
+  padding:0 10px;outline:none;width:100%;
+}
+.field input:focus,.field select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,110,168,.12)}
+.field input[type=date]{padding-inline:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.span2{grid-column:span 2}
+.hint{font-size:11.5px;color:var(--muted);margin-top:-4px}
+.hint.ok{color:var(--done)}
+.section-title{
+  font-size:12px;font-weight:800;color:var(--brand);margin:14px 0 8px;
+  display:flex;align-items:center;gap:8px;
+}
+.section-title::after{content:"";height:1px;background:var(--line);flex:1}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(12,32,44,.4);padding:18px}
+.modal-card{
+  background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(12,32,44,.28);
+  width:min(920px,100%);max-height:92vh;display:flex;flex-direction:column;
+}
+.modal-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:16px;font-weight:800}
+.modal-card form{overflow:auto;padding:6px 18px 18px}
+.modal-foot{display:flex;gap:8px;justify-content:flex-start;padding:12px 18px;border-top:1px solid var(--line);background:#fafdff;border-radius:0 0 16px 16px}
+
+/* ---------- signature ---------- */
+.sig-wrap{border:1px solid var(--line);border-radius:12px;background:#fff;position:relative}
+canvas.sigpad{display:block;width:100%;height:170px;touch-action:none;border-radius:12px}
+.sig-tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+  background:#12313f;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;
+  box-shadow:0 14px 34px rgba(12,32,44,.32);opacity:0;pointer-events:none;transition:.22s;z-index:80;
+  max-width:min(560px,92vw);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#8f2b2b}
+.toast.ok{background:#166b4e}
+
+.gate{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;
+  background:radial-gradient(1200px 600px at 70% -10%,#1296b6 0%,#0b6ea8 45%,#075580 100%)}
+.gate-card{width:min(460px,100%);background:#fff;border-radius:18px;padding:24px 22px;
+  box-shadow:0 30px 70px rgba(4,28,42,.35)}
+.gate-logo{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(145deg,var(--brand),var(--brand-2));color:#fff;margin-bottom:14px;
+  box-shadow:0 10px 22px rgba(11,110,168,.3)}
+.gate h2{font-size:18px;font-weight:800;margin:0 0 6px}
+.gate p.lead{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.gate .field{margin-bottom:10px}
+.gate .btn.primary{width:100%;justify-content:center;height:44px;font-size:14px}
+.gate .err{background:#fff3f3;border:1px solid #f0cccc;color:#8a2b2b;border-radius:10px;
+  padding:8px 10px;font-size:12px;margin-bottom:10px;line-height:1.7}
+.gate .tiny{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.8;text-align:center}
+.gate .link{background:none;border:0;color:var(--brand);font-size:12px;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+.gate input{height:42px}
+
+[hidden]{display:none !important}
+
+/* ---------- mobile ---------- */
+@media (max-width:1080px){
+  .topbar{flex-wrap:wrap}
+  .searchbox{order:3;max-width:none;flex-basis:100%}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:900px){
+  .tablewrap{max-height:none;overflow:visible;background:transparent;border:0;box-shadow:none;margin:0 12px 90px}
+  table.grid,tbody,tr,td{display:block;width:100%}
+  table.grid colgroup,table.grid thead{display:none}
+  tbody tr{
+    background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;
+    padding:10px 12px;box-shadow:var(--shadow);
+  }
+  tbody td{
+    display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0;
+    text-align:start;white-space:normal;overflow:visible;
+  }
+  tbody td::before{content:attr(data-label);color:var(--muted);font-size:11px;flex:0 0 auto}
+  tbody td.cell-name{position:static;border:0;padding:0 0 6px;background:transparent;display:block}
+  tbody td.cell-name::before{content:none}
+  tbody td[data-empty="1"]{display:none}
+  .drawer{width:100%;max-width:100%}
+  .grid3,.grid2{grid-template-columns:1fr 1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+  .span2{grid-column:span 2}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2c3.6 4.8 6.2 7.9 6.2 10.9A6.2 6.2 0 0 1 5.8 12.9C5.8 9.9 8.4 6.8 12 2z"/></svg></div>
+    <div>
+      <h1>سجل عدادات المياه</h1>
+      <p>الصيانة والتسليم</p>
+    </div>
+  </div>
+
+  <div class="searchbox">
+    <span class="sicon"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <input id="search" type="search" placeholder="ابحث برقم الحساب أو الرقم القومي أو الموبايل أو الاسم أو رقم العداد" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn primary" id="btn-new">إجراء جديد <span style="font-weight:800">+</span></button>
+    <button class="btn" id="btn-sheet">الكشف والطباعة</button>
+    <div class="menu">
+      <button class="btn" id="btn-backup">نسخة احتياطية ▾</button>
+      <div class="menu-pop" id="backup-menu" hidden>
+        <button id="btn-export">تنزيل نسخة على الجهاز (JSON)</button>
+        <button id="btn-import">استرجاع من ملف نسخة (دمج)</button>
+        <button id="btn-import-replace">استرجاع كامل (يمسح الموجود)</button>
+        <button id="btn-logout">خروج من الحساب</button>
+        <div class="menu-note" id="backup-note"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="banner" id="backup-banner" hidden>
+  <span id="backup-banner-text"></span>
+  <span class="spacer"></span>
+  <button class="btn sm" id="banner-export">اعمل نسخة دلوقتي</button>
+</div>
+
+<section class="stats" id="stats"></section>
+
+<div class="toolbar">
+  <div class="chips" id="chips"></div>
+  <div class="toolbar-right">
+    <span id="result-count"></span>
+    <button class="btn sm" id="btn-density">كثافة العرض</button>
+  </div>
+</div>
+
+<div class="tablewrap">
+  <table class="grid" id="grid">
+    <colgroup>
+      <col class="c-name"><col class="c-acc"><col class="c-meter">
+      <col class="c-read"><col class="c-read"><col class="c-read">
+      <col class="c-date"><col class="c-phone"><col class="c-date">
+      <col class="c-fault"><col class="c-receipt">
+      <col class="c-read"><col class="c-read"><col class="c-read">
+      <col class="c-money"><col class="c-type"><col class="c-sig"><col class="c-nat"><col class="c-date">
+    </colgroup>
+    <thead>
+      <tr>
+        <th rowspan="2" class="rowspan" style="text-align:start">الاسم</th>
+        <th rowspan="2" class="rowspan">رقم الحساب</th>
+        <th rowspan="2" class="rowspan">رقم العداد</th>
+        <th colspan="3" class="grp">قبل</th>
+        <th rowspan="2" class="rowspan">تاريخ الدخول</th>
+        <th rowspan="2" class="rowspan">تليفون العميل</th>
+        <th rowspan="2" class="rowspan">تاريخ تركيب اللي</th>
+        <th rowspan="2" class="rowspan">العطل</th>
+        <th rowspan="2" class="rowspan">رقم القسيمة الخاصة بالرسوم</th>
+        <th colspan="3" class="grp">بعد</th>
+        <th rowspan="2" class="rowspan">المديونية</th>
+        <th rowspan="2" class="rowspan">نوع العداد</th>
+        <th rowspan="2" class="rowspan">توقيع المستلم</th>
+        <th rowspan="2" class="rowspan">رقم القومي</th>
+        <th rowspan="2" class="rowspan">تاريخ الاستلام</th>
+      </tr>
+      <tr>
+        <th>ميكانيكي</th><th>شاشة</th><th>رصيد</th>
+        <th>ميكانيكي</th><th>شاشة</th><th>رصيد</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" hidden></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawer-title">—</h2>
+      <div class="sub" id="drawer-sub"></div>
+    </div>
+    <button class="icon-btn" id="drawer-close" title="إغلاق">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-actions" id="drawer-actions"></div>
+</aside>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title">إجراء جديد</h2>
+      <button class="icon-btn" id="modal-x" type="button" title="إغلاق">✕</button>
+    </div>
+    <form id="proc-form" autocomplete="off">
+      <input type="hidden" id="f-proc-id">
+      <input type="hidden" id="f-cust-id">
+
+      <div class="section-title">بيانات العميل</div>
+      <div class="grid4">
+        <div class="field"><label for="f-account">رقم الحساب</label><input id="f-account" inputmode="numeric" required></div>
+        <div class="field"><label for="f-name">الاسم</label><input id="f-name" required></div>
+        <div class="field"><label for="f-national">رقم القومي</label><input id="f-national" inputmode="numeric"></div>
+        <div class="field"><label for="f-phone">تليفون العميل</label><input id="f-phone" inputmode="tel"></div>
+      </div>
+      <div class="hint" id="cust-hint" hidden></div>
+
+      <div class="section-title">العداد والاستلام</div>
+      <div class="grid3">
+        <div class="field"><label for="f-meter">رقم العداد</label><input id="f-meter"></div>
+        <div class="field"><label for="f-mtype">نوع العداد</label><input id="f-mtype" list="meter-types"></div>
+        <div class="field"><label for="f-entry">تاريخ الدخول</label><input id="f-entry" type="date"></div>
+        <div class="field"><label for="f-install">تاريخ تركيب اللي</label><input id="f-install" type="date"></div>
+        <div class="field span2"><label for="f-fault">العطل</label><input id="f-fault"></div>
+        <div class="field"><label for="f-mech-b">قراءة الميكانيكي قبل</label><input id="f-mech-b" inputmode="decimal"></div>
+        <div class="field"><label for="f-screen-b">قراءة الشاشة قبل</label><input id="f-screen-b" inputmode="decimal"></div>
+        <div class="field"><label for="f-bal-b">رصيد العداد قبل</label><input id="f-bal-b" inputmode="decimal"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="submit" class="btn primary" id="modal-save">حفظ الإجراء</button>
+        <button type="button" class="btn ghost" id="modal-cancel">إلغاء</button>
+        <span class="hint" style="margin-inline-start:auto;align-self:center">Enter للحفظ · Esc للإلغاء</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<datalist id="meter-types">
+  <option value="ميكانيكي"></option>
+  <option value="رقمي"></option>
+  <option value="إلكتروني"></option>
+  <option value="مسبوق الدفع"></option>
+</datalist>
+
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+
+<div class="toast" id="toast"></div>
+
+
+<div class="gate" id="setup" hidden>
+  <div class="gate-card">
+    <div class="gate-logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2c3.6 4.8 6.2 7.9 6.2 10.9A6.2 6.2 0 0 1 5.8 12.9C5.8 9.9 8.4 6.8 12 2z"/></svg></div>
+    <h2>اربط النظام بقاعدة البيانات</h2>
+    <p class="lead">من مشروع Supabase بتاعك، من صفحة Settings ثم API: انسخ القيمتين هنا مرة واحدة.</p>
+    <div class="field"><label for="setup-url">Project URL</label><input id="setup-url" dir="ltr" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><label for="setup-key">anon public key</label><input id="setup-key" dir="ltr" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false"></div>
+    <div class="err" id="setup-err" hidden></div>
+    <button class="btn primary" id="setup-save">حفظ وكمّل</button>
+    <div class="tiny">القيمتين بيتحفظوا في المتصفح ده بس. لو مسحت بيانات المتصفح هتحتاج تدخلهم تاني.</div>
+  </div>
+</div>
+
+<div class="gate" id="auth" hidden>
+  <div class="gate-card">
+    <div class="gate-logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2c3.6 4.8 6.2 7.9 6.2 10.9A6.2 6.2 0 0 1 5.8 12.9C5.8 9.9 8.4 6.8 12 2z"/></svg></div>
+    <h2>تسجيل الدخول</h2>
+    <p class="lead">بالإيميل والباسورد اللي عملتهم في Supabase، من صفحة Authentication ثم Users.</p>
+    <form id="login-form">
+      <div class="field"><label for="login-email">الإيميل</label><input id="login-email" type="email" dir="ltr" autocomplete="username" required></div>
+      <div class="field"><label for="login-pass">الباسورد</label><input id="login-pass" type="password" dir="ltr" autocomplete="current-password" required></div>
+      <div class="err" id="login-err" hidden></div>
+      <button class="btn primary" type="submit" id="login-btn">دخول</button>
+    </form>
+    <div class="tiny"><button class="link" id="login-reset" type="button">تغيير لينك المشروع والمفتاح</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
