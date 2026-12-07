@@ -498,19 +498,6 @@ canvas.sigpad{display:block;width:100%;height:170px;touch-action:none;border-rad
 <div class="toast" id="toast"></div>
 
 
-<div class="gate" id="setup" hidden>
-  <div class="gate-card">
-    <div class="gate-logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2c3.6 4.8 6.2 7.9 6.2 10.9A6.2 6.2 0 0 1 5.8 12.9C5.8 9.9 8.4 6.8 12 2z"/></svg></div>
-    <h2>اربط النظام بقاعدة البيانات</h2>
-    <p class="lead">من مشروع Supabase بتاعك، من صفحة Settings ثم API: انسخ القيمتين هنا مرة واحدة.</p>
-    <div class="field"><label for="setup-url">Project URL</label><input id="setup-url" dir="ltr" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
-    <div class="field"><label for="setup-key">anon public key</label><input id="setup-key" dir="ltr" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false"></div>
-    <div class="err" id="setup-err" hidden></div>
-    <button class="btn primary" id="setup-save">حفظ وكمّل</button>
-    <div class="tiny">القيمتين بيتحفظوا في المتصفح ده بس. لو مسحت بيانات المتصفح هتحتاج تدخلهم تاني.</div>
-  </div>
-</div>
-
 <div class="gate" id="auth" hidden>
   <div class="gate-card">
     <div class="gate-logo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2c3.6 4.8 6.2 7.9 6.2 10.9A6.2 6.2 0 0 1 5.8 12.9C5.8 9.9 8.4 6.8 12 2z"/></svg></div>
@@ -522,11 +509,11 @@ canvas.sigpad{display:block;width:100%;height:170px;touch-action:none;border-rad
       <div class="err" id="login-err" hidden></div>
       <button class="btn primary" type="submit" id="login-btn">دخول</button>
     </form>
-    <div class="tiny"><button class="link" id="login-reset" type="button">تغيير لينك المشروع والمفتاح</button></div>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script src="store.js"></script>
 <script src="app.js"></script>
 </body>
